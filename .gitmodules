@@ -1,0 +1,4 @@
+[submodule "third_party/scenario_runner"]
+	path = third_party/scenario_runner
+	url = https://github.com/carla-simulator/scenario_runner.git
+	branch = ue58-dev
