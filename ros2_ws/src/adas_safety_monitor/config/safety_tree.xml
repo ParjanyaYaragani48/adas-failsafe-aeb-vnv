@@ -1,0 +1,23 @@
+<root BTCPP_format="4" main_tree_to_execute="SafetyMonitorTree">
+  <BehaviorTree ID="SafetyMonitorTree">
+    <ReactiveFallback name="SafetyArbiter">
+      <Sequence name="LatchedBranch">
+        <IsFaultLatched/>
+        <SetSafetyMode mode="FAULT_LATCHED" speed_limit="0.0" reason="fault_latched_awaiting_reset"/>
+      </Sequence>
+      <Sequence name="MrmBranch">
+        <IsMrmRequired/>
+        <SetSafetyMode mode="MRM_STOP" speed_limit="0.0" reason="{mrm_reason}"/>
+      </Sequence>
+      <Sequence name="AebBranch">
+        <IsAebCritical/>
+        <SetSafetyMode mode="AEB_ACTIVE" speed_limit="0.0" reason="critical_ttc"/>
+      </Sequence>
+      <Sequence name="DegradedBranch">
+        <IsDegradedRequired/>
+        <SetSafetyMode mode="DEGRADED" speed_limit="{degraded_speed}" reason="{degraded_reason}"/>
+      </Sequence>
+      <SetSafetyMode mode="NOMINAL" speed_limit="{nominal_speed}" reason="nominal"/>
+    </ReactiveFallback>
+  </BehaviorTree>
+</root>
