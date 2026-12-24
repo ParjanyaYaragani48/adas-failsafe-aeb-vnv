@@ -221,7 +221,9 @@ MonitorOutput SafetyMonitorEngine::step(const MonitorInput& in) {
   current_output_.fault_mask = mask;
   tree_.tickOnce();
 
-  if (current_output_.mode == SafetyMode::NOMINAL) {
+  if (current_output_.mode == SafetyMode::NOMINAL ||
+      current_output_.mode == SafetyMode::DEGRADED ||
+      current_output_.mode == SafetyMode::AEB_ACTIVE) {
     ever_entered_nominal_ = true;
   }
   return current_output_;

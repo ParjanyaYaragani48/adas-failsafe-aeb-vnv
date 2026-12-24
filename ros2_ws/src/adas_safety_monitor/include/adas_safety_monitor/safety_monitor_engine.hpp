@@ -40,7 +40,7 @@ struct MonitorParams {
   double min_confidence{0.30};
   double aeb_full_ttc_s{1.4};
   double max_distance_jump_m{20.0};
-  double max_plausible_rel_speed_mps{60.0};
+  double max_plausible_rel_speed_mps{200.0};
   double mrm_latch_duration_s{1.5};
 };
 

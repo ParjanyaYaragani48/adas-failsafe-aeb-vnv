@@ -13,6 +13,7 @@ void LongitudinalController::reset() {
   prev_speed_error_ = 0.0;
   prev_accel_cmd_ = 0.0;
   initialized_ = false;
+  aeb_hold_active_ = false;
 }
 
 ControllerOutput LongitudinalController::step(const ControllerInput& in, double dt_s) {
@@ -39,13 +40,26 @@ ControllerOutput LongitudinalController::step(const ControllerInput& in, double 
     return out;
   }
 
-  // 2. Stage-2 Full AEB (bypasses comfort jerk limit for immediate full braking)
+  // 2. Stage-2 Full AEB (bypasses comfort jerk limit; latches down to standstill)
+  if (!in.cipv_detected || ego_v <= 0.15 || in.cipv_distance_m > params_.standstill_gap_m) {
+    aeb_hold_active_ = false;
+  }
+
+  const bool close_range_closing =
+      in.cipv_detected && ego_v > 0.2 && in.cipv_distance_m <= 3.5 &&
+      in.cipv_rel_velocity_mps < -0.15;
+
   const bool trigger_full_aeb =
       (in.safety_mode == SafetyMode::AEB_ACTIVE) ||
       (in.cipv_detected && ego_v > 0.2 && in.cipv_ttc_s > 0.0 &&
-       in.cipv_ttc_s <= params_.aeb_full_ttc_s);
+       in.cipv_ttc_s <= params_.aeb_full_ttc_s) ||
+      close_range_closing;
 
-  if (trigger_full_aeb) {
+  if (trigger_full_aeb && in.cipv_detected) {
+    aeb_hold_active_ = true;
+  }
+
+  if (trigger_full_aeb || aeb_hold_active_) {
     out.active_controller = "AEB_FULL";
     out.target_speed_mps = 0.0;
     out.raw_accel_mps2 = -params_.aeb_full_decel_mps2;

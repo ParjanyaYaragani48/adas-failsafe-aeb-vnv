@@ -79,7 +79,7 @@ class AdasPerceptionNode(Node):
         self.declare_parameter("lane_half_width_m", 1.9)
         self.declare_parameter("max_range_m", 80.0)
         self.declare_parameter("radar_timeout_s", 0.3)
-        self.declare_parameter("radar_velocity_positive_closing", True)
+        self.declare_parameter("radar_velocity_positive_closing", False)
         self.declare_parameter("publish_debug_image", True)
 
         weights = self.get_parameter("model_weights").value
@@ -94,7 +94,7 @@ class AdasPerceptionNode(Node):
 
         self.extrinsics = SensorExtrinsics()
         self.intrinsics = CameraIntrinsics()
-        self.smoother = CipvSmoother(alpha=0.4, hold_s=0.25)
+        self.smoother = CipvSmoother(alpha=0.6, hold_s=0.25)
 
         self.latest_radar_pts = np.empty((0, 4), dtype=np.float32)
         self.last_radar_time_s = -1.0
@@ -206,7 +206,7 @@ class AdasPerceptionNode(Node):
             extrinsics=self.extrinsics,
             lane_half_width_m=self.lane_half_w,
             max_range_m=self.max_range_m,
-        )
+        , allow_camera_only=True)
         est = self.smoother.update(raw_est, now_s)
 
         out = CipvTarget()
@@ -277,7 +277,8 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == "__main__":

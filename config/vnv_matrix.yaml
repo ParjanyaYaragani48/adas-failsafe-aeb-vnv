@@ -1,0 +1,85 @@
+defaults:
+  cruise_speed_mps: 10.0
+  frame_rate: 20
+  record_images: false
+
+cases:
+  - id: ccrs_nominal
+    protocol: "Euro NCAP CCRs (Stationary)"
+    xosc: scenarios/openscenario/ccrs_stationary.xosc
+    weather: ClearNoon
+    fault_mode: none
+    fault_inject_after_s: 0.0
+    duration_s: 24
+    expect_no_collision: true
+    expect_min_mode: 2  # AEB_ACTIVE
+
+  - id: ccrm_nominal
+    protocol: "Euro NCAP CCRm (Moving 5 m/s)"
+    xosc: scenarios/openscenario/ccrm_moving.xosc
+    weather: ClearNoon
+    fault_mode: none
+    fault_inject_after_s: 0.0
+    duration_s: 26
+    expect_no_collision: true
+    expect_min_mode: 0
+
+  - id: ccrb_nominal
+    protocol: "Euro NCAP CCRb (Braking -4 m/s^2)"
+    xosc: scenarios/openscenario/ccrb_braking.xosc
+    weather: ClearNoon
+    fault_mode: none
+    fault_inject_after_s: 0.0
+    duration_s: 26
+    expect_no_collision: true
+    expect_min_mode: 0
+
+  - id: cpnc50_nominal
+    protocol: "Euro NCAP CPNC-50 (Pedestrian Crossing)"
+    xosc: scenarios/openscenario/cpnc50_pedestrian.xosc
+    weather: ClearNoon
+    fault_mode: none
+    fault_inject_after_s: 0.0
+    duration_s: 24
+    expect_no_collision: true
+    expect_min_mode: 0
+
+  - id: ccrs_hard_rain
+    protocol: "SOTIF CCRs (HardRainNoon)"
+    xosc: scenarios/openscenario/ccrs_stationary.xosc
+    weather: HardRainNoon
+    fault_mode: none
+    fault_inject_after_s: 0.0
+    duration_s: 24
+    expect_no_collision: true
+    expect_min_mode: 2
+
+  - id: ccrs_fault_radar_drop
+    protocol: "ISO 26262 Fault (RADAR Drop -> DEGRADED)"
+    xosc: scenarios/openscenario/ccrs_stationary.xosc
+    weather: ClearNoon
+    fault_mode: radar_drop
+    fault_inject_after_s: 7.0
+    duration_s: 26
+    expect_no_collision: true
+    expect_min_mode: 1  # DEGRADED
+
+  - id: ccrs_fault_camera_blackout
+    protocol: "ISO 26262 Fault (Camera Occlusion -> DEGRADED + RADAR Fallback)"
+    xosc: scenarios/openscenario/ccrs_stationary.xosc
+    weather: ClearNoon
+    fault_mode: camera_blackout
+    fault_inject_after_s: 7.0
+    duration_s: 24
+    expect_no_collision: true
+    expect_min_mode: 1  # DEGRADED
+
+  - id: ccrs_fault_stale_stamp
+    protocol: "ISO 26262 Fault (Stale CIPV Stamp -> MRM_STOP -> FAULT_LATCHED)"
+    xosc: scenarios/openscenario/ccrs_stationary.xosc
+    weather: ClearNoon
+    fault_mode: cipv_stale_stamp
+    fault_inject_after_s: 7.0
+    duration_s: 22
+    expect_no_collision: true
+    expect_min_mode: 4  # FAULT_LATCHED

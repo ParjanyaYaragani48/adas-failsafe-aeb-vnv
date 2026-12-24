@@ -70,6 +70,7 @@ class LongitudinalController {
   double prev_speed_error_{0.0};
   double prev_accel_cmd_{0.0};
   bool initialized_{false};
+  bool aeb_hold_active_{false};
 };
 
 }  // namespace adas_control

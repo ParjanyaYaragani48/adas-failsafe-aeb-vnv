@@ -181,10 +181,11 @@ def fuse_cipv(
     intrinsics: CameraIntrinsics,
     extrinsics: SensorExtrinsics,
     lane_half_width_m: float = 1.9,
-    min_height_ego_m: float = 0.25,
+    min_height_ego_m: float = 0.35,
     max_range_m: float = 80.0,
     box_pad_px: float = 6.0,
     cluster_depth_m: float = 2.5,
+    allow_camera_only: bool = False,
 ) -> CipvEstimate:
     """Associate projected RADAR returns with in-lane 2D detections to pick the CIPV."""
     # Filter RADAR to forward corridor above asphalt clutter
@@ -260,6 +261,41 @@ def fuse_cipv(
                 num_radar_points=int(near_pts.shape[0]),
             )
 
+    # 3. Camera-only pinhole ground-plane fallback when RADAR is unavailable
+    if allow_camera_only and detections:
+        cam_to_bumper = (
+            extrinsics.radar_xyz[0] + extrinsics.ego_bumper_offset_m - extrinsics.cam_xyz[0]
+        )
+        cam_h = max(0.5, extrinsics.cam_xyz[2])
+        cam_best: Optional[CipvEstimate] = None
+        for det in detections:
+            dy = det.y2 - intrinsics.cy
+            if dy <= 4.0:
+                continue
+            z_cam = (intrinsics.fy * cam_h) / dy
+            if z_cam <= 0.5 or z_cam > max_range_m:
+                continue
+            u_c = 0.5 * (det.x1 + det.x2)
+            y_lat = ((u_c - intrinsics.cx) * z_cam) / intrinsics.fx
+            if abs(y_lat) > lane_half_width_m:
+                continue
+            dist_m = max(0.0, float(z_cam - cam_to_bumper))
+            cand = CipvEstimate(
+                detected=True,
+                distance_m=dist_m,
+                rel_velocity_mps=0.0,
+                ttc_s=999.0,
+                confidence=float(np.clip(det.score, 0.0, 1.0)),
+                source_mask=1,  # camera only
+                classification=det.label,
+                bbox=(int(det.x1), int(det.y1), int(det.x2), int(det.y2)),
+                num_radar_points=0,
+            )
+            if cam_best is None or cand.distance_m < cam_best.distance_m:
+                cam_best = cand
+        if cam_best is not None:
+            return cam_best
+
     return CipvEstimate()
 
 
@@ -280,11 +316,16 @@ class CipvSmoother:
                 and (now_s - self._last_time_s) <= 0.5
                 and abs(raw.distance_m - self._last.distance_m) < 8.0
             ):
+                dt = now_s - self._last_time_s
                 dist = self.alpha * raw.distance_m + (1.0 - self.alpha) * self._last.distance_m
-                rvel = (
-                    self.alpha * raw.rel_velocity_mps
-                    + (1.0 - self.alpha) * self._last.rel_velocity_mps
-                )
+                if raw.source_mask == 1 and dt > 0.01:
+                    fd_vel = float(np.clip((raw.distance_m - self._last.distance_m) / dt, -40.0, 40.0))
+                    rvel = 0.35 * fd_vel + 0.65 * self._last.rel_velocity_mps
+                else:
+                    rvel = (
+                        self.alpha * raw.rel_velocity_mps
+                        + (1.0 - self.alpha) * self._last.rel_velocity_mps
+                    )
                 smoothed = CipvEstimate(
                     detected=True,
                     distance_m=dist,
