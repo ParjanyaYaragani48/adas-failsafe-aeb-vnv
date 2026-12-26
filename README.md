@@ -9,7 +9,7 @@ Closed-loop **ROS 2 Jazzy (C++17 + Python)** Adaptive Cruise Control (ACC) and A
 ## Key Highlights
 
 - **Closed-Loop Sensor Fusion & Graceful Degradation:** Real-time YOLO26 + Front RADAR Closest In-Path Vehicle (CIPV) fusion with automatic RADAR-only fallback under camera occlusion and monocular pinhole ground-plane fallback under RADAR loss.
-- **Deterministic ISO 26262 Safety Watchdog:** 20 Hz C++17 `BehaviorTree.CPP v4` arbiter enforcing strict mode precedence (`FAULT_LATCHED > MRM_STOP > AEB_ACTIVE > DEGRADED > NOMINAL`), header timestamp staleness detection, luminance occlusion checks, kinematic plausibility filtering, and persistent fault latching.
+- **Deterministic ISO 26262 Safety Watchdog:** 20 Hz C++17 `BehaviorTree.CPP v4` arbiter enforcing strict mode precedence (`FAULT_LATCHED` > `MRM_STOP` > `AEB_ACTIVE` > `DEGRADED` > `NOMINAL`), header timestamp staleness detection, luminance occlusion checks, kinematic plausibility filtering, and persistent fault latching.
 - **Automated Euro NCAP / SOTIF / ISO 26262 V&V Matrix:** Headless batch execution of 8 standardized scenarios (CCRs, CCRm, CCRb, CPNC-50, heavy rain, and 3 live fault injections) with deterministic MCAP recording, ground-truth clearance telemetry, and Fault Handling Time Interval (FHTI) scoring.
 - **8/8 Passing Suite with Zero Collisions:** Verified across all nominal, adverse-weather, and fault-injected scenarios with a worst-case minimum bumper-to-bumper clearance of **4.36 m**.
 
@@ -62,12 +62,12 @@ flowchart LR
 ### 1. Multi-Sensor CIPV Fusion & Fallback Modes (`adas_perception`)
 
 - **Nominal Camera + RADAR Fusion (`source_mask = 3`):** Projects filtered corridor RADAR detections into the camera image frame and clusters returns within each YOLO26 2D bounding box around $d_{\min} + 2.5\text{ m}$ to reject background bleed-through.
-- **RADAR-Only Fallback (`source_mask = 2`):** Maintains longitudinal target tracking under complete camera lens blackout (`mean luma < 5.0`) or missed camera detections.
+- **RADAR-Only Fallback (`source_mask = 2`):** Maintains longitudinal target tracking under complete camera lens blackout (`mean_luma < 5.0`) or missed camera detections.
 - **Monocular Camera-Only Fallback (`source_mask = 1`):** When RADAR drops, estimates bumper-to-bumper range via ground-plane pinhole geometry and temporal finite-difference closing velocity:
 
 $$z_{\text{cam}} = \frac{f_y \, h_{\text{cam}}}{y_2 - c_y}, \qquad v_{\text{rel}} = \frac{\Delta d}{\Delta t}$$
 
-- **Time-to-Collision (TTC):** Evaluated for closing targets ($v_{\text{rel}} = v_{\text{target}} - v_{\text{ego}} < -0.1\text{ m/s}$) after EMA smoothing ($\alpha = 0.6$, $0.25\text{ s}$ hold):
+- **Time-to-Collision (TTC):** Evaluated for closing targets ($v_{\text{rel}} = v_{\text{target}} - v_{\text{ego}} \lt -0.1\text{ m/s}$) after EMA smoothing ($\alpha = 0.6$, $0.25\text{ s}$ hold):
 
 $$\text{TTC} = \frac{d_{\text{CIPV}}}{-v_{\text{rel}}}$$
 
@@ -75,7 +75,7 @@ $$\text{TTC} = \frac{d_{\text{CIPV}}}{-v_{\text{rel}}}$$
 
 A deterministic 20 Hz `<ReactiveFallback>` tree arbitrates safety state transitions in strict priority order:
 
-$$\text{FAULT\_LATCHED} \succ \text{MRM\_STOP} \succ \text{AEB\_ACTIVE} \succ \text{DEGRADED} \succ \text{NOMINAL}$$
+> `FAULT_LATCHED` $\succ$ `MRM_STOP` $\succ$ `AEB_ACTIVE` $\succ$ `DEGRADED` $\succ$ `NOMINAL`
 
 - **Timestamp Staleness Verification:** Monitors ROS 2 message header timestamps in addition to arrival heartbeats, catching frozen-stamp replay faults even when messages continue arriving at 20 Hz.
 - **Inline Occlusion & Plausibility Checks:** Detects camera lens blackout via image mean luminance (`< 5.0`), single-sensor dropouts, perception confidence loss, and non-physical range jumps.
@@ -142,12 +142,13 @@ adas-failsafe-aeb-vnv/
 │   ├── adas_fault_injector/           # Live C++17 sensor/perception fault proxy
 │   └── adas_control/                  # C++17 ACC PID + 2-Stage AEB controller & GTest suite
 ├── scenarios/openscenario/            # ASAM OpenSCENARIO 1.0 (.xosc) scenario definitions
-└── scripts/
-    ├── generate_openscenario_suite.py # Map-accurate OpenSCENARIO 1.0 generator (Town10HD_Opt)
-    ├── run_scenario_runner.py         # 1x real-time pacing & py-trees 2.x compatibility shim
-    ├── attach_hero_bridge.py          # Native ROS 2 sensor attacher & ground-truth V&V bridge
-    ├── run_vnv_suite.py               # Headless batch runner with MCAP recording
-    └── generate_vnv_report.py         # MCAP parser, FHTI calculator & Matplotlib plot generator
+├── scripts/
+│   ├── generate_openscenario_suite.py # Map-accurate OpenSCENARIO 1.0 generator (Town10HD_Opt)
+│   ├── run_scenario_runner.py         # 1x real-time pacing & py-trees 2.x compatibility shim
+│   ├── attach_hero_bridge.py          # Native ROS 2 sensor attacher & ground-truth V&V bridge
+│   ├── run_vnv_suite.py               # Headless batch runner with MCAP recording
+│   └── generate_vnv_report.py         # MCAP parser, FHTI calculator & Matplotlib plot generator
+└── LICENSE                            # MIT License
 ```
 
 ---
@@ -195,3 +196,9 @@ python3 scripts/generate_vnv_report.py
 source scripts/env.sh
 python3 scripts/run_vnv_suite.py --cases ccrs_fault_stale_stamp
 ```
+
+---
+
+## License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
