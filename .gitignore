@@ -11,3 +11,4 @@ reports/generated/
 *.onnx
 *.pt
 .carla_cache/
+third_party/

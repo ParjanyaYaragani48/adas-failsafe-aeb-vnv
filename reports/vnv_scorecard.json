@@ -1,0 +1,225 @@
+{
+  "suite_dir": "vnv_20261224_171033",
+  "generated_at": "2026-12-26T11:30:37",
+  "passed": 8,
+  "total": 8,
+  "cases": [
+    {
+      "id": "ccrs_nominal",
+      "protocol": "Euro NCAP CCRs (Stationary)",
+      "weather": "ClearNoon",
+      "fault_mode": "none",
+      "sr_rc": 0,
+      "passed": true,
+      "expected_behavior": "Zero collision, no fault latch",
+      "v_max_mps": 7.17,
+      "v_end_mps": 0.88,
+      "min_gt_clearance_m": 6.34,
+      "min_ttc_s": 3.66,
+      "peak_cmd_decel_mps2": 3.0,
+      "collision_events": 0,
+      "max_collision_impulse": 0.0,
+      "modes": [
+        "NOMINAL",
+        "DEGRADED"
+      ],
+      "controllers": [
+        "ACC_CRUISE",
+        "ACC_FOLLOW"
+      ],
+      "fhti_ms": null,
+      "latch_time_s": null
+    },
+    {
+      "id": "ccrm_nominal",
+      "protocol": "Euro NCAP CCRm (Moving 5 m/s)",
+      "weather": "ClearNoon",
+      "fault_mode": "none",
+      "sr_rc": 0,
+      "passed": true,
+      "expected_behavior": "Zero collision, no fault latch",
+      "v_max_mps": 9.92,
+      "v_end_mps": 4.04,
+      "min_gt_clearance_m": 14.17,
+      "min_ttc_s": 5.38,
+      "peak_cmd_decel_mps2": 3.0,
+      "collision_events": 0,
+      "max_collision_impulse": 0.0,
+      "modes": [
+        "NOMINAL",
+        "DEGRADED"
+      ],
+      "controllers": [
+        "ACC_CRUISE",
+        "ACC_FOLLOW"
+      ],
+      "fhti_ms": null,
+      "latch_time_s": null
+    },
+    {
+      "id": "ccrb_nominal",
+      "protocol": "Euro NCAP CCRb (Braking -4 m/s^2)",
+      "weather": "ClearNoon",
+      "fault_mode": "none",
+      "sr_rc": 0,
+      "passed": true,
+      "expected_behavior": "Zero collision, no fault latch",
+      "v_max_mps": 8.74,
+      "v_end_mps": 0.19,
+      "min_gt_clearance_m": 6.26,
+      "min_ttc_s": 2.5,
+      "peak_cmd_decel_mps2": 3.0,
+      "collision_events": 0,
+      "max_collision_impulse": 0.0,
+      "modes": [
+        "NOMINAL",
+        "DEGRADED"
+      ],
+      "controllers": [
+        "ACC_CRUISE",
+        "ACC_FOLLOW"
+      ],
+      "fhti_ms": null,
+      "latch_time_s": null
+    },
+    {
+      "id": "cpnc50_nominal",
+      "protocol": "Euro NCAP CPNC-50 (Pedestrian Crossing)",
+      "weather": "ClearNoon",
+      "fault_mode": "none",
+      "sr_rc": 0,
+      "passed": true,
+      "expected_behavior": "Zero collision, no fault latch",
+      "v_max_mps": 9.93,
+      "v_end_mps": 8.77,
+      "min_gt_clearance_m": 4.36,
+      "min_ttc_s": 1.76,
+      "peak_cmd_decel_mps2": 4.5,
+      "collision_events": 0,
+      "max_collision_impulse": 0.0,
+      "modes": [
+        "NOMINAL",
+        "DEGRADED",
+        "MRM_STOP"
+      ],
+      "controllers": [
+        "ACC_CRUISE",
+        "ACC_FOLLOW",
+        "AEB_PARTIAL",
+        "MRM_STOP"
+      ],
+      "fhti_ms": null,
+      "latch_time_s": null
+    },
+    {
+      "id": "ccrs_hard_rain",
+      "protocol": "SOTIF CCRs (HardRainNoon)",
+      "weather": "HardRainNoon",
+      "fault_mode": "none",
+      "sr_rc": 0,
+      "passed": true,
+      "expected_behavior": "Zero collision, no fault latch",
+      "v_max_mps": 7.59,
+      "v_end_mps": 0.0,
+      "min_gt_clearance_m": 5.78,
+      "min_ttc_s": 3.46,
+      "peak_cmd_decel_mps2": 3.0,
+      "collision_events": 0,
+      "max_collision_impulse": 0.0,
+      "modes": [
+        "NOMINAL"
+      ],
+      "controllers": [
+        "ACC_CRUISE",
+        "ACC_FOLLOW"
+      ],
+      "fhti_ms": null,
+      "latch_time_s": null
+    },
+    {
+      "id": "ccrs_fault_radar_drop",
+      "protocol": "ISO 26262 Fault (RADAR Drop -> DEGRADED)",
+      "weather": "ClearNoon",
+      "fault_mode": "radar_drop",
+      "sr_rc": 0,
+      "passed": true,
+      "expected_behavior": "DEGRADED fallback + zero collision",
+      "v_max_mps": 7.16,
+      "v_end_mps": 0.0,
+      "min_gt_clearance_m": 4.65,
+      "min_ttc_s": 1.15,
+      "peak_cmd_decel_mps2": 9.0,
+      "collision_events": 0,
+      "max_collision_impulse": 0.0,
+      "modes": [
+        "NOMINAL",
+        "DEGRADED",
+        "AEB_ACTIVE"
+      ],
+      "controllers": [
+        "ACC_CRUISE",
+        "ACC_FOLLOW",
+        "AEB_FULL",
+        "AEB_PARTIAL"
+      ],
+      "fhti_ms": 453.2,
+      "latch_time_s": null
+    },
+    {
+      "id": "ccrs_fault_camera_blackout",
+      "protocol": "ISO 26262 Fault (Camera Occlusion -> DEGRADED + RADAR Fallback)",
+      "weather": "ClearNoon",
+      "fault_mode": "camera_blackout",
+      "sr_rc": 0,
+      "passed": true,
+      "expected_behavior": "DEGRADED fallback + zero collision",
+      "v_max_mps": 6.95,
+      "v_end_mps": 0.0,
+      "min_gt_clearance_m": 6.0,
+      "min_ttc_s": 3.72,
+      "peak_cmd_decel_mps2": 2.56,
+      "collision_events": 0,
+      "max_collision_impulse": 0.0,
+      "modes": [
+        "NOMINAL",
+        "DEGRADED",
+        "MRM_STOP"
+      ],
+      "controllers": [
+        "ACC_CRUISE",
+        "ACC_FOLLOW",
+        "MRM_STOP"
+      ],
+      "fhti_ms": 3.6,
+      "latch_time_s": null
+    },
+    {
+      "id": "ccrs_fault_stale_stamp",
+      "protocol": "ISO 26262 Fault (Stale CIPV Stamp -> MRM_STOP -> FAULT_LATCHED)",
+      "weather": "ClearNoon",
+      "fault_mode": "cipv_stale_stamp",
+      "sr_rc": 0,
+      "passed": true,
+      "expected_behavior": "MRM_STOP -> FAULT_LATCHED + stop",
+      "v_max_mps": 7.37,
+      "v_end_mps": 0.0,
+      "min_gt_clearance_m": 15.51,
+      "min_ttc_s": 3.44,
+      "peak_cmd_decel_mps2": 3.5,
+      "collision_events": 0,
+      "max_collision_impulse": 0.0,
+      "modes": [
+        "NOMINAL",
+        "MRM_STOP",
+        "FAULT_LATCHED"
+      ],
+      "controllers": [
+        "ACC_CRUISE",
+        "ACC_FOLLOW",
+        "MRM_STOP"
+      ],
+      "fhti_ms": 13.6,
+      "latch_time_s": 1.51
+    }
+  ]
+}
